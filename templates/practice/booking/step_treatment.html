@@ -14,7 +14,7 @@
     <div class="choice-list">
       {% for treatment in treatments %}
         <a class="choice-card treatment-choice" href="{% url 'book_therapist' treatment.slug %}">
-          <img class="treatment-icon" src="{% static 'img/'|add:treatment.category|add:'.svg' %}" alt="" width="48" height="48">
+          <img class="treatment-icon" src="{% static 'img/icons/'|add:treatment.category|add:'.svg' %}" alt="" width="48" height="48">
           <span class="choice-body">
             <span class="choice-title">{{ treatment.name }}</span>
             <span class="choice-sub">{{ treatment.summary }}</span>

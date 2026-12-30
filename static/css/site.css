@@ -374,6 +374,59 @@ a:hover { color: var(--clay-dark); }
 .pill-category { background: var(--sage-light); color: var(--forest); }
 .pill-recommended { background: var(--clay-light); color: var(--clay-dark); margin-left: 6px; vertical-align: middle; }
 
+/* Treatment finder */
+[hidden] { display: none !important; }
+.treatment-finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0 0 24px;
+}
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-chip {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+}
+.filter-chip:hover { border-color: var(--sage); }
+.filter-chip.is-active { background: var(--forest); border-color: var(--forest); color: #fff; }
+.treatment-search { flex: 1; min-width: 220px; max-width: 340px; }
+.treatment-filter-status { margin: 0; font-size: 0.9rem; color: var(--muted); flex-basis: 100%; }
+.treatment-filter-status span { font-weight: 600; color: var(--forest-dark); }
+.treatment-next {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-bottom: 14px;
+}
+.treatment-next-main { margin: 0 0 6px; font-size: 0.9rem; color: var(--muted); }
+.treatment-next-main strong { color: var(--forest-dark); }
+.treatment-next-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.treatment-next-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.treatment-next-list li span:first-child { color: var(--ink); font-weight: 600; }
+.therapist-next { margin: 12px 0 0; font-size: 0.88rem; color: var(--muted); }
+.therapist-next strong { color: var(--forest-dark); }
+.therapist-next span { font-size: 0.82rem; }
+
 /* Therapists */
 .therapist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .therapist-card {

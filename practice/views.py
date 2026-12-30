@@ -34,19 +34,78 @@ from .scheduling import (
 )
 
 
+def _next_free(treatment, therapist, now, days_ahead=BOOKING_WINDOW_DAYS):
+    """The soonest free appointment with a therapist, up to the end of the booking window."""
+    days = available_days(
+        treatment, therapist=therapist, now=now, num_days=days_ahead
+    )
+    day_info = next((day for day in days if day["count"]), None)
+    if day_info is None:
+        return None
+    slots = free_slots(treatment, day_info["date"], therapist=therapist, now=now)
+    if not slots:
+        return None
+    slot = slots[0]
+    return {
+        "start": slot.start,
+        "day": day_info["date"],
+        "day_label": format_day(day_info["date"]),
+        "time_label": slot.time_label,
+        "free_count": day_info["count"],
+    }
+
+
 def home(request):
     now = timezone.now()
     today = today_local(now)
     treatments = list(
         Treatment.objects.filter(is_active=True).prefetch_related("therapists")
     )
+    next_overall = None
+    therapist_treatments = {}
+    for treatment in treatments:
+        therapist_rows = []
+        for therapist in treatment.therapists.all():
+            if not therapist.is_active:
+                continue
+            therapist_rows.append(
+                {
+                    "therapist": therapist,
+                    "next_free": _next_free(treatment, therapist, now),
+                }
+            )
+            therapist_treatments.setdefault(therapist.pk, []).append(treatment)
+        available = [row for row in therapist_rows if row["next_free"]]
+        treatment.therapist_rows = therapist_rows
+        treatment.next_any = (
+            min(available, key=lambda row: row["next_free"]["start"])
+            if available
+            else None
+        )
+        if treatment.next_any and (
+            next_overall is None
+            or treatment.next_any["next_free"]["start"] < next_overall["next_free"]["start"]
+        ):
+            next_overall = treatment.next_any
     therapists = list(
         Therapist.objects.filter(is_active=True).prefetch_related("hours")
     )
+    for therapist in therapists:
+        next_free = None
+        for treatment in therapist_treatments.get(therapist.pk, []):
+            candidate = _next_free(treatment, therapist, now, days_ahead=28)
+            if candidate and (
+                next_free is None or candidate["start"] < next_free["start"]
+            ):
+                next_free = dict(candidate, treatment=treatment)
+        therapist.next_free = next_free
     opening_hours = list(OpeningHours.objects.all())
     closed_today = ClosedDay.objects.filter(date=today).first()
     today_window = practice_window(today)
     upcoming_closures = list(ClosedDay.objects.filter(date__gte=today)[:4])
+    categories = [
+        {"value": value, "label": label} for value, label in Treatment.Category.choices
+    ]
     return render(
         request,
         "practice/home.html",
@@ -59,6 +118,8 @@ def home(request):
             "upcoming_closures": upcoming_closures,
             "today_label": format_day(today),
             "today_weekday": today.weekday(),
+            "categories": categories,
+            "next_overall": next_overall,
         },
     )
 

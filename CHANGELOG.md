@@ -26,3 +26,7 @@ calendar-style releases.
   bookings from four weeks back to four weeks ahead) and Django admin for the
   practice owner.
 - Docker image and GitHub Actions workflow for tests, image build and publish.
+- Treatment finder on the home page: filter by treatment type or search, with
+  the next available appointment for each treatment and therapist shown up to
+  60 days ahead, and each therapist card showing when they are next free.
+- Treatment icons tidied into `static/img/icons/`.
