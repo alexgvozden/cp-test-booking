@@ -987,6 +987,8 @@ select { appearance: auto; }
 .stat-number { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: var(--forest-dark); margin: 0; line-height: 1.15; }
 .stat-date { font-size: 1.15rem; padding-top: 5px; }
 .stat-label { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.customer-record { margin: 22px 0 26px; max-width: 720px; }
+.customer-record .booking-form { margin-top: 12px; }
 
 .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .filter-tabs a { text-decoration: none; color: var(--ink); font-size: 0.88rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); }

@@ -43,7 +43,30 @@
         <p class="stat-number stat-date">{% if last_visit %}{{ last_visit|date:"j M Y" }}{% else %}–{% endif %}</p>
         <p class="stat-label">Last visit</p>
       </div>
+      <div class="stat-card">
+        <p class="stat-number stat-date">{% if first_visit %}{{ first_visit|date:"j M Y" }}{% else %}–{% endif %}</p>
+        <p class="stat-label">First visit</p>
+      </div>
     </div>
+
+    <section class="panel customer-record">
+      <h2>Contact details and team notes</h2>
+      <p class="small-print">Keep the phone number we hold up to date, or add a note for the team. Notes are only visible to staff.</p>
+      <form method="post" action="{% url 'staff_customer_detail' customer.pk %}" class="booking-form" novalidate>
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.staff_note.id_for_label }}">{{ form.staff_note.label }}</label>
+          {{ form.staff_note }}
+          {% for error in form.staff_note.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+      </form>
+    </section>
 
     <h2 class="spaced-heading">Upcoming appointments</h2>
     {% if upcoming %}

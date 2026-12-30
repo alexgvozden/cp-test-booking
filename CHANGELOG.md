@@ -32,3 +32,5 @@ calendar-style releases.
 - Treatment icons tidied into `static/img/icons/`.
 - When changing an appointment online, patients can update the note for their
   therapist at the same time.
+- Customer history for staff now shows the first attended visit, a team note
+  and a quick form to update the customer's phone number.
