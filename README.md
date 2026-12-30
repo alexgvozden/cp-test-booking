@@ -16,5 +16,5 @@ Build the root `Dockerfile` (linux/amd64, label `cp-try=1`; pass `RELEASE` as a 
 
 ## Starter sign-ins (after seeding)
 
-- Staff / owner (also Django admin at `/admin/`): `helen@lindenphysio.co.uk`
+- Staff / owner (also Django admin at `/admin/`): `helen@lindenphysio.example`
 - Customer: `tom.whitaker@example.com`; password for both is `SEED_PASSWORD` (default `letmein-please`).

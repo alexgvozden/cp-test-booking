@@ -31,7 +31,7 @@ from practice.scheduling import (
     today_local,
 )
 
-STAFF_EMAIL = "helen@lindenphysio.co.uk"
+STAFF_EMAIL = "helen@lindenphysio.example"
 CUSTOMER_EMAIL = "tom.whitaker@example.com"
 
 THERAPISTS = [
@@ -359,7 +359,7 @@ class Command(BaseCommand):
             password=seed_password,
             first_name="Helen",
             last_name="Marsh",
-            phone="01225 446 218",
+            phone="01632 960 218",
             role=User.Role.OWNER,
         )
 

@@ -951,7 +951,7 @@ class SeedTests(TestCase):
         # Sign in with the seeded staff and customer details.
         sign_in = self.client.post(
             reverse("sign_in"),
-            {"username": "helen@lindenphysio.co.uk", "password": "letmein-please"},
+            {"username": "helen@lindenphysio.example", "password": "letmein-please"},
         )
         self.assertRedirects(sign_in, reverse("staff_day"))
         self.client.post(reverse("sign_out"))
