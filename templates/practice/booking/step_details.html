@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your details | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    {% include "practice/booking/_steps.html" %}
+    <div class="page-intro">
+      <h1>Almost there – your details</h1>
+      <p class="lead">We only use these to confirm your appointment and contact you if anything changes.</p>
+    </div>
+
+    <div class="booking-summary-card">
+      <div class="summary-row">
+        <span class="summary-label">Treatment</span>
+        <span class="summary-value">{{ treatment.name }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Therapist</span>
+        <span class="summary-value">{% if shown_therapist %}{{ shown_therapist.full_name }}{% else %}First available therapist{% endif %}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">When</span>
+        <span class="summary-value">{{ day_label }}, {{ time_label }}–{{ end_label }}</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span class="summary-label">Price</span>
+        <span class="summary-value">£{{ treatment.price|floatformat:"-2" }} · {{ treatment.duration_minutes }} minutes</span>
+      </div>
+    </div>
+
+    <form class="booking-form" method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-row">
+        <div class="form-field">
+          <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+          {% for error in form.first_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+          {% for error in form.last_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+        {{ form.note }}
+        {% for error in form.note.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <button class="btn btn-clay btn-large btn-block" type="submit">Confirm booking</button>
+      <p class="form-note">You will get a confirmation email with a link to view, change or cancel this appointment. Changing or cancelling is free up to 24 hours before it starts.</p>
+    </form>
+
+    <p class="back-link"><a href="{% url 'book_time' treatment.slug therapist_token day|date:'Y-m-d' %}">&larr; Back to times</a></p>
+  </div>
+</section>
+{% endblock %}

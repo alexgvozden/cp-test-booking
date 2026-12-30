@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}New time for {{ booking.reference }} | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    <div class="chosen-bar">
+      <div>
+        <p class="chosen-label">Current appointment</p>
+        <p class="chosen-value">{{ booking.treatment.name }}</p>
+      </div>
+      <div>
+        <p class="chosen-label">Now</p>
+        <p class="chosen-value">{{ booking.start|date:"D j M, H:i" }}</p>
+      </div>
+      <div>
+        <p class="chosen-label">New day</p>
+        <p class="chosen-value">{{ day_label }}</p>
+      </div>
+      <a class="text-link" href="{% url 'booking_change_day' booking.token %}">Change day</a>
+    </div>
+
+    <div class="page-intro">
+      <p class="eyebrow">Change appointment</p>
+      <h1>Free times on {{ day_label }}</h1>
+      <p class="lead">Choose a new time for your {{ booking.treatment.name|lower }} with {{ therapist_choice.full_name|default:"any available therapist" }}. Nothing changes until you pick a time.</p>
+    </div>
+
+    {% if slots %}
+      <form method="post" action="{{ request.path }}" class="slot-form">
+        {% csrf_token %}
+        <div class="slot-grid">
+          {% for slot in slots %}
+            <button class="slot-card slot-button" type="submit" name="time" value="{{ slot.time_label }}">
+              <span class="slot-time">{{ slot.time_label }}</span>
+              {% if therapist_choice %}
+                <span class="slot-sub">{{ slot.room.name }}</span>
+              {% else %}
+                <span class="slot-sub">with {{ slot.therapist.full_name }}</span>
+              {% endif %}
+            </button>
+          {% endfor %}
+        </div>
+      </form>
+    {% else %}
+      <div class="empty-state">
+        <h2>{% if reason %}No times available{% else %}No free times on this day{% endif %}</h2>
+        <p>{{ reason|default:"Every available slot on this day is taken or outside our opening hours for this treatment. Please try another day." }}</p>
+      </div>
+    {% endif %}
+
+    <p class="back-link"><a href="{% url 'booking_change_day' booking.token %}">&larr; Choose another day</a></p>
+  </div>
+</section>
+{% endblock %}

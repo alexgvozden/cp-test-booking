@@ -1,0 +1,155 @@
+{% extends "staff/base_staff.html" %}
+{% load static %}
+
+{% block title %}Day view – {{ day_label }} | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-wide">
+    <div class="staff-head">
+      <div>
+        <p class="eyebrow">Staff · Day view</p>
+        <h1>{{ day_label }}{% if is_today %} <span class="today-tag">Today</span>{% endif %}</h1>
+        <p class="staff-sub">
+          {{ bookings_count }} appointment{{ bookings_count|pluralize }} in the diary
+          {% if closed_day %} · Closed: {{ closed_day.reason }}
+          {% elif not opening_window %} · Practice closed
+          {% endif %}
+        </p>
+      </div>
+      <div class="staff-controls">
+        <a class="btn btn-ghost btn-small" href="?date={{ prev_date }}">&larr; Previous</a>
+        <a class="btn btn-ghost btn-small" href="?date={{ today_str }}">Today</a>
+        <a class="btn btn-ghost btn-small" href="?date={{ next_date }}">Next &rarr;</a>
+        <form method="get" class="date-jump-inline">
+          <label class="visually-hidden" for="day-date">Jump to date</label>
+          <input type="date" id="day-date" name="date" value="{{ day_str }}">
+          <button class="btn btn-primary btn-small" type="submit">Go</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="day-columns">
+      {% for column in columns %}
+        <section class="day-column">
+          <header class="day-column-head">
+            <div class="day-column-avatar">
+              {% if column.therapist.photo %}
+                <img src="{% static column.therapist.photo %}" alt="" width="44" height="44">
+              {% else %}
+                <span class="avatar-initials avatar-small" aria-hidden="true">{{ column.therapist.initials }}</span>
+              {% endif %}
+            </div>
+            <div>
+              <h2>{{ column.therapist.full_name }}</h2>
+              <p>{{ column.therapist.title }}</p>
+            </div>
+          </header>
+          <div class="day-column-body">
+            {% for item in column.items %}
+              {% if item.type == "booking" %}
+                {% with booking=item.booking %}
+                  <article class="diary-card diary-{{ booking.status }}">
+                    <div class="diary-time">{{ booking.start|time:"H:i" }}–{{ booking.end|time:"H:i" }}</div>
+                    <div class="diary-body">
+                      <h3 class="diary-name"><a href="{% url 'staff_customer_detail' booking.customer.pk %}">{{ booking.customer.full_name }}</a></h3>
+                      <p class="diary-treatment">{{ booking.treatment.name }}</p>
+                      <p class="diary-meta">{{ booking.room.name }} · £{{ booking.price|floatformat:"-2" }}{% if booking.any_therapist %} · Any therapist{% endif %}</p>
+                      {% if booking.note %}
+                        <p class="diary-note"><span>Note:</span> {{ booking.note }}</p>
+                      {% endif %}
+                      <div class="diary-foot">
+                        <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                        {% if booking.status == "booked" %}
+                          <div class="diary-actions">
+                            <form method="post" action="{% url 'staff_booking_status' booking.pk %}">
+                              {% csrf_token %}
+                              <input type="hidden" name="next" value="{{ this_url }}">
+                              <input type="hidden" name="action" value="arrived">
+                              <button class="btn-mini btn-mini-go" type="submit">Arrived</button>
+                            </form>
+                            <form method="post" action="{% url 'staff_booking_status' booking.pk %}">
+                              {% csrf_token %}
+                              <input type="hidden" name="next" value="{{ this_url }}">
+                              <input type="hidden" name="action" value="missed">
+                              <button class="btn-mini btn-mini-warn" type="submit">Missed</button>
+                            </form>
+                            <form method="post" action="{% url 'staff_booking_status' booking.pk %}">
+                              {% csrf_token %}
+                              <input type="hidden" name="next" value="{{ this_url }}">
+                              <input type="hidden" name="action" value="cancel">
+                              <button class="btn-mini btn-mini-danger" type="submit">Cancel</button>
+                            </form>
+                          </div>
+                        {% elif booking.status == "arrived" %}
+                          <form method="post" action="{% url 'staff_booking_status' booking.pk %}" class="diary-undo">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ this_url }}">
+                            <input type="hidden" name="action" value="missed">
+                            <button class="link-button small-link" type="submit">Change to missed</button>
+                          </form>
+                        {% elif booking.status == "missed" %}
+                          <form method="post" action="{% url 'staff_booking_status' booking.pk %}" class="diary-undo">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ this_url }}">
+                            <input type="hidden" name="action" value="arrived">
+                            <button class="link-button small-link" type="submit">Change to arrived</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </article>
+                {% endwith %}
+              {% else %}
+                {% with block=item.block %}
+                  <article class="diary-card diary-block">
+                    <div class="diary-time">{{ block.start|time:"H:i" }}–{{ block.end|time:"H:i" }}</div>
+                    <div class="diary-body">
+                      <h3 class="diary-name">Blocked out</h3>
+                      <p class="diary-meta">{% if block.room %}{{ block.room.name }}{% else %}All rooms{% endif %}{% if block.reason %} · {{ block.reason }}{% endif %}</p>
+                      <div class="diary-foot">
+                        <span class="badge badge-block">Unavailable</span>
+                        <form method="post" action="{% url 'staff_block_delete' block.pk %}">
+                          {% csrf_token %}
+                          <input type="hidden" name="next" value="{{ this_url }}">
+                          <button class="btn-mini btn-mini-danger" type="submit">Remove</button>
+                        </form>
+                      </div>
+                    </div>
+                  </article>
+                {% endwith %}
+              {% endif %}
+            {% empty %}
+              <p class="diary-empty">Nothing booked.</p>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+
+      {% if unassigned %}
+        <section class="day-column">
+          <header class="day-column-head">
+            <div>
+              <h2>Other bookings</h2>
+              <p>Therapist no longer active</p>
+            </div>
+          </header>
+          <div class="day-column-body">
+            {% for booking in unassigned %}
+              <article class="diary-card diary-{{ booking.status }}">
+                <div class="diary-time">{{ booking.start|time:"H:i" }}–{{ booking.end|time:"H:i" }}</div>
+                <div class="diary-body">
+                  <h3 class="diary-name"><a href="{% url 'staff_customer_detail' booking.customer.pk %}">{{ booking.customer.full_name }}</a></h3>
+                  <p class="diary-treatment">{{ booking.treatment.name }} · {{ booking.therapist.full_name }}</p>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <p class="back-link"><a href="{% url 'staff_week' %}?date={{ day_str }}">See this week at a glance &rarr;</a></p>
+  </div>
+</section>
+{% endblock %}

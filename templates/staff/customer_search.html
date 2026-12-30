@@ -1,0 +1,63 @@
+{% extends "staff/base_staff.html" %}
+
+{% block title %}Customers | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-wide">
+    <div class="staff-head">
+      <div>
+        <p class="eyebrow">Staff · Customers</p>
+        <h1>Find a customer</h1>
+        <p class="staff-sub">Search by name, email address or phone number to see someone’s booking history.</p>
+      </div>
+    </div>
+
+    <form method="get" class="search-form" role="search">
+      <label class="visually-hidden" for="customer-search">Search customers</label>
+      <input id="customer-search" type="search" name="q" value="{{ query }}" placeholder="e.g. Sophie Turner, 07700 900, or an email address" autofocus>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    {% if searched %}
+      {% if customers %}
+        <p class="result-count">{{ customers|length }} customer{{ customers|length|pluralize }} found for “{{ query }}”.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Bookings</th>
+                <th scope="col"><span class="visually-hidden">Open</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for customer in customers %}
+                <tr>
+                  <td><a class="text-link" href="{% url 'staff_customer_detail' customer.pk %}">{{ customer.full_name }}</a></td>
+                  <td>{{ customer.email }}</td>
+                  <td>{{ customer.phone }}</td>
+                  <td>{{ customer.booking_count }}</td>
+                  <td class="cell-right"><a class="btn btn-small btn-ghost" href="{% url 'staff_customer_detail' customer.pk %}">History &rarr;</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No customers found</h3>
+          <p>No one matches “{{ query }}”. Try part of a name, email address or phone number.</p>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h3>Search the customer list</h3>
+        <p>Type a name, email address or phone number above. Every customer who has booked online is here.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Portrait illustration of Hannah Reed">
+  <rect width="240" height="240" fill="#E6EEE4"/>
+  <circle cx="120" cy="100" r="76" fill="#F2F7F1"/>
+  <path d="M64 112c0-46 22-74 56-74s56 28 56 74v42c0 11-8 18-18 18H82c-10 0-18-7-18-18Z" fill="#6B3F2A"/>
+  <rect x="104" y="136" width="32" height="48" rx="15" fill="#E7B48F"/>
+  <path d="M32 240c5-46 40-74 88-74s83 28 88 74Z" fill="#7C9A83"/>
+  <path d="M100 170c5 11 13 18 20 18s15-7 20-18c-7 5-14 7-20 7s-13-2-20-7Z" fill="#5F7F67"/>
+  <ellipse cx="120" cy="104" rx="42" ry="48" fill="#F1C9A8"/>
+  <circle cx="78" cy="108" r="7" fill="#E7B48F"/>
+  <circle cx="162" cy="108" r="7" fill="#E7B48F"/>
+  <path d="M77 99c1-33 19-51 43-51s42 18 43 51c-9-19-22-27-37-27-11 11-27 18-49 27Z" fill="#6B3F2A"/>
+  <path d="M70 148c-3 10-3 20 0 30 6-8 8-18 6-30ZM170 148c3 10 3 20 0 30-6-8-8-18-6-30Z" fill="#6B3F2A"/>
+</svg>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Cancel appointment {{ booking.reference }} | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    <div class="page-intro">
+      <p class="eyebrow">Cancel appointment</p>
+      <h1>Cancel this appointment?</h1>
+      <p class="lead">The time will be released back to the diary straight away. You can book again online at any time.</p>
+    </div>
+    <div class="booking-summary-card">
+      <div class="summary-row">
+        <span class="summary-label">Treatment</span>
+        <span class="summary-value">{{ booking.treatment.name }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Therapist</span>
+        <span class="summary-value">{{ booking.therapist.full_name }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">When</span>
+        <span class="summary-value">{{ booking.start|date:"l j F Y" }}, {{ booking.start|time:"H:i" }}–{{ booking.end|time:"H:i" }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Reference</span>
+        <span class="summary-value">{{ booking.reference }}</span>
+      </div>
+    </div>
+    <form method="post" class="cancel-form">
+      {% csrf_token %}
+      <div class="manage-actions">
+        <button class="btn btn-danger btn-large" type="submit">Yes, cancel my appointment</button>
+        <a class="btn btn-ghost btn-large" href="{% url 'booking_detail' booking.token %}">Keep my appointment</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

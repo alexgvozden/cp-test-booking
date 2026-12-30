@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container container-xs" style="text-align:center">
+    <p class="eyebrow">Page not found</p>
+    <h1>We couldn't find that page</h1>
+    <p class="lead" style="margin: 0 auto 24px">The link may be old or mistyped. You can head back to the home page or book an appointment online.</p>
+    <div class="manage-actions" style="justify-content:center">
+      <a class="btn btn-primary" href="{% url 'home' %}">Back to home</a>
+      <a class="btn btn-clay" href="{% url 'book_treatment' %}">Book an appointment</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

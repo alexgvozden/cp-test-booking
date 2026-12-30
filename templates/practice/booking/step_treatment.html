@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book an appointment | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    {% include "practice/booking/_steps.html" %}
+    <div class="page-intro">
+      <h1>What would you like to book?</h1>
+      <p class="lead">Choose a treatment to get started. Next you can pick a therapist, then a day and a time that suits you.</p>
+    </div>
+    <div class="choice-list">
+      {% for treatment in treatments %}
+        <a class="choice-card treatment-choice" href="{% url 'book_therapist' treatment.slug %}">
+          <img class="treatment-icon" src="{% static 'img/'|add:treatment.category|add:'.svg' %}" alt="" width="48" height="48">
+          <span class="choice-body">
+            <span class="choice-title">{{ treatment.name }}</span>
+            <span class="choice-sub">{{ treatment.summary }}</span>
+            <span class="choice-meta">{{ treatment.duration_minutes }} minutes · £{{ treatment.price|floatformat:"-2" }}</span>
+          </span>
+          <span class="choice-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      {% endfor %}
+    </div>
+    <p class="back-link"><a href="{% url 'home' %}">&larr; Back to home</a></p>
+  </div>
+</section>
+{% endblock %}

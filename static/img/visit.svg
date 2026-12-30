@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-label="Illustration of the practice on Mill Lane">
+  <defs>
+    <clipPath id="visitframe">
+      <rect width="520" height="300" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#visitframe)">
+    <rect width="520" height="300" fill="#F7F0E4"/>
+    <rect y="248" width="520" height="52" fill="#E7D8C2"/>
+    <path d="M0 248h520" stroke="#D5C3AB" stroke-width="3"/>
+
+    <!-- building -->
+    <rect x="44" y="44" width="432" height="204" fill="#FFFDF9" stroke="#E0D4C1" stroke-width="3"/>
+    <rect x="34" y="32" width="452" height="22" rx="6" fill="#254B3D"/>
+    <rect x="56" y="44" width="408" height="6" fill="#1A352B"/>
+
+    <!-- sign -->
+    <rect x="176" y="58" width="168" height="34" rx="6" fill="#FAF5EC" stroke="#C26A47" stroke-width="2.5"/>
+    <text x="260" y="81" text-anchor="middle" font-family="Georgia, serif" font-size="19" font-weight="700" letter-spacing="3" fill="#254B3D">LINDEN</text>
+
+    <!-- awning over window -->
+    <g>
+      <path d="M74 104h246v22H74Z" fill="#E6EEE4"/>
+      <path d="M96 104h24v22H96ZM144 104h24v22h-24ZM192 104h24v22h-24ZM240 104h24v22h-24ZM288 104h24v22h-24Z" fill="#7C9A83"/>
+      <path d="M74 126c0 8 8 12 15 12s15-4 15-12M104 126c0 8 8 12 15 12s15-4 15-12M134 126c0 8 8 12 15 12s15-4 15-12M164 126c0 8 8 12 15 12s15-4 15-12M194 126c0 8 8 12 15 12s15-4 15-12M224 126c0 8 8 12 15 12s15-4 15-12M254 126c0 8 8 12 15 12s15-4 15-12M284 126c0 8 8 12 15 12s15-4 15-12" fill="none" stroke="#7C9A83" stroke-width="3"/>
+    </g>
+
+    <!-- window with couch neighbour -->
+    <rect x="82" y="140" width="230" height="94" rx="4" fill="#DCEAE6" stroke="#254B3D" stroke-width="4"/>
+    <rect x="108" y="190" width="130" height="20" rx="6" fill="#FFFDF9" stroke="#7C9A83" stroke-width="3"/>
+    <rect x="120" y="200" width="8" height="22" fill="#A45233"/>
+    <rect x="218" y="200" width="8" height="22" fill="#A45233"/>
+    <path d="M268 232c-10-16-8-34 4-48 14 10 20 28 14 48" fill="#7C9A83"/>
+    <rect x="266" y="224" width="22" height="10" rx="3" fill="#C26A47"/>
+    <path d="M197 140v94" stroke="#FFFDF9" stroke-width="5"/>
+
+    <!-- door -->
+    <rect x="358" y="132" width="92" height="116" rx="5" fill="#254B3D"/>
+    <rect x="372" y="146" width="64" height="54" rx="4" fill="#DCEAE6"/>
+    <text x="404" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#254B3D">14</text>
+    <rect x="372" y="210" width="64" height="26" rx="4" fill="#1A352B"/>
+    <circle cx="438" cy="192" r="4" fill="#D9A441"/>
+
+    <!-- plants on pavement -->
+    <path d="M54 246c-8-14-8-28 0-42 10 12 12 26 6 42Z" fill="#4E7A5E"/>
+    <path d="M62 246c0-16 8-28 22-36 4 14-2 28-16 36Z" fill="#7C9A83"/>
+    <rect x="48" y="236" width="32" height="24" rx="4" fill="#C26A47"/>
+
+    <path d="M468 246c-4-16 2-30 14-42 10 14 8 30-2 42Z" fill="#4E7A5E"/>
+    <path d="M462 246c-6-12-4-24 4-34 8 10 8 22 2 34Z" fill="#7C9A83"/>
+    <rect x="458" y="236" width="32" height="24" rx="4" fill="#C26A47"/>
+  </g>
+</svg>

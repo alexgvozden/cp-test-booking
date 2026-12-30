@@ -1,0 +1,67 @@
+{% extends "staff/base_staff.html" %}
+
+{% block title %}Outbox | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-wide">
+    <div class="staff-head">
+      <div>
+        <p class="eyebrow">Staff · Outbox</p>
+        <h1>Outbox</h1>
+        <p class="staff-sub">Every mail the practice sends is kept here so staff can read it. {{ total }} message{{ total|pluralize }}{% if kind %} of this kind{% endif %}.</p>
+      </div>
+    </div>
+
+    <nav class="filter-tabs" aria-label="Filter mails">
+      <a href="{% url 'staff_mail' %}"{% if not kind %} class="is-active" aria-current="page"{% endif %}>All</a>
+      {% for value, label in kinds %}
+        <a href="{% url 'staff_mail' %}?kind={{ value }}"{% if kind == value %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if emails %}
+      <div class="mail-list">
+        {% for email in emails %}
+          <article class="mail-card">
+            <div class="mail-head">
+              <div>
+                <p class="mail-to">To {{ email.to_name }} &lt;{{ email.to_email }}&gt;</p>
+                <h2 class="mail-subject">{{ email.subject }}</h2>
+              </div>
+              <div class="mail-meta">
+                <span class="badge badge-kind-{{ email.kind }}">{{ email.get_kind_display }}</span>
+                <span class="mail-time">{{ email.created_at|date:"j M Y, H:i" }}</span>
+              </div>
+            </div>
+            <details class="mail-body-details">
+              <summary>Read mail</summary>
+              <pre class="mail-body">{{ email.body }}</pre>
+            </details>
+            {% if email.booking %}
+              <p class="mail-ref">Booking {{ email.booking.reference }} · <a class="text-link" href="{% url 'staff_customer_detail' email.booking.customer_id %}">Customer history</a></p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Pages">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-ghost btn-small" href="?page={{ page_obj.previous_page_number }}{% if kind %}&kind={{ kind }}{% endif %}">&larr; Newer</a>
+          {% endif %}
+          <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a class="btn btn-ghost btn-small" href="?page={{ page_obj.next_page_number }}{% if kind %}&kind={{ kind }}{% endif %}">Older &rarr;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h3>No mails here yet</h3>
+        <p>Confirmations, reminders and thank-you mails will appear here as they are sent.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

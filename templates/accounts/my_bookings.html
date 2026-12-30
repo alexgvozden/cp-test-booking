@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}My bookings | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Your account</p>
+    <h1>My bookings</h1>
+    <p class="lead">Hello{% if user.first_name %}, {{ user.first_name }}{% endif %}. Here are your appointments with {{ practice.name }}.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container container-narrow">
+    <div class="section-head-row">
+      <h2>Upcoming appointments</h2>
+      <a class="btn btn-clay" href="{% url 'book_treatment' %}">Book an appointment</a>
+    </div>
+    {% if upcoming %}
+      <div class="booking-list">
+        {% for booking in upcoming %}
+          <article class="booking-row-card">
+            <div class="booking-date-block">
+              <span class="booking-date-day">{{ booking.start|date:"j" }}</span>
+              <span class="booking-date-month">{{ booking.start|date:"M" }}</span>
+            </div>
+            <div class="booking-row-body">
+              <h3>{{ booking.treatment.name }}</h3>
+              <p class="booking-row-when">{{ booking.start|date:"l j F Y" }}, {{ booking.start|time:"H:i" }}–{{ booking.end|time:"H:i" }}</p>
+              <p class="booking-row-meta">with {{ booking.therapist.full_name }} · {{ booking.room.name }} · Ref {{ booking.reference }}</p>
+            </div>
+            <div class="booking-row-side">
+              <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+              <a class="btn btn-primary btn-small" href="{% url 'booking_detail' booking.token %}">View or change</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No upcoming appointments</h3>
+        <p>When you book a treatment, it will appear here along with your confirmation link.</p>
+        <a class="btn btn-clay" href="{% url 'book_treatment' %}">Book an appointment</a>
+      </div>
+    {% endif %}
+
+    <h2 class="spaced-heading">Past appointments</h2>
+    {% if past %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Treatment</th>
+              <th scope="col">Therapist</th>
+              <th scope="col">Reference</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in past %}
+              <tr>
+                <td>{{ booking.start|date:"j M Y, H:i" }}</td>
+                <td>{{ booking.treatment.name }}</td>
+                <td>{{ booking.therapist.full_name }}</td>
+                <td>{{ booking.reference }}</td>
+                <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                <td class="cell-right"><a class="text-link" href="{% url 'booking_detail' booking.token %}">View</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small-print">You have no past appointments yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

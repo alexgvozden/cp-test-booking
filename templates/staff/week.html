@@ -1,0 +1,97 @@
+{% extends "staff/base_staff.html" %}
+
+{% block title %}Week view – {{ week_label }} | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-wide">
+    <div class="staff-head">
+      <div>
+        <p class="eyebrow">Staff · Week view</p>
+        <h1>{{ week_label }}{% if is_this_week %} <span class="today-tag">This week</span>{% endif %}</h1>
+        <p class="staff-sub">Appointments by therapist. Select a day heading to open that day, or a name to see a customer’s history.</p>
+      </div>
+      <div class="staff-controls">
+        <a class="btn btn-ghost btn-small" href="?date={{ prev_week }}&therapist={{ selected }}">&larr; Previous week</a>
+        <a class="btn btn-ghost btn-small" href="?date={{ today_str }}&therapist={{ selected }}">This week</a>
+        <a class="btn btn-ghost btn-small" href="?date={{ next_week }}&therapist={{ selected }}">Next week &rarr;</a>
+        <form method="get" class="filter-form">
+          <label for="therapist-filter">Therapist</label>
+          <input type="hidden" name="date" value="{{ week_start|date:'Y-m-d' }}">
+          <select id="therapist-filter" name="therapist">
+            <option value="all"{% if selected == "all" %} selected{% endif %}>All therapists</option>
+            {% for t in all_therapists %}
+              <option value="{{ t.pk }}"{% if selected == t.pk|stringformat:"s" %} selected{% endif %}>{{ t.full_name }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-primary btn-small" type="submit">Show</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-wrap week-wrap">
+      <table class="week-table">
+        <thead>
+          <tr>
+            <th scope="col" class="week-therapist-col">Therapist</th>
+            {% for day in days %}
+              <th scope="col" class="week-day-head{% if day.is_today %} is-today{% endif %}{% if day.is_closed %} is-closed{% endif %}">
+                <a href="{% url 'staff_day' %}?date={{ day.str }}">{{ day.weekday }} {{ day.day_number }} {{ day.month }}</a>
+                {% if day.is_today %}<span class="today-tag">Today</span>{% endif %}
+                {% if day.is_closed %}<span class="week-closed-tag">Closed</span>{% endif %}
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row" class="week-therapist">
+                <a href="{% url 'staff_day' %}?date={{ week_start|date:'Y-m-d' }}">{{ row.therapist.full_name }}</a>
+                <span>{{ row.therapist.title }}</span>
+              </th>
+              {% for cell in row.cells %}
+                <td class="week-cell{% if cell.day.is_today %} is-today{% endif %}{% if cell.day.is_closed %} is-closed{% endif %}">
+                  {% for item in cell.items %}
+                    {% if item.type == "booking" %}
+                      {% with booking=item.booking %}
+                        <div class="week-item week-item-{{ booking.status }}">
+                          <span class="week-item-time">{{ booking.start|time:"H:i" }}</span>
+                          <span class="week-item-text">
+                            <a href="{% url 'staff_customer_detail' booking.customer.pk %}">{{ booking.customer.last_name }}</a> – {{ booking.treatment.name }}
+                          </span>
+                        </div>
+                      {% endwith %}
+                    {% else %}
+                      {% with block=item.block %}
+                        <div class="week-item week-item-block">
+                          <span class="week-item-time">{{ block.start|time:"H:i" }}</span>
+                          <span class="week-item-text">Blocked{% if block.reason %} – {{ block.reason }}{% endif %}</span>
+                        </div>
+                      {% endwith %}
+                    {% endif %}
+                  {% empty %}
+                    {% if cell.day.is_closed %}
+                      <span class="week-closed">Closed</span>
+                    {% else %}
+                      <span class="week-empty">–</span>
+                    {% endif %}
+                  {% endfor %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="week-legend" aria-label="Key">
+      <span><span class="legend-dot legend-booked"></span>Booked</span>
+      <span><span class="legend-dot legend-arrived"></span>Arrived</span>
+      <span><span class="legend-dot legend-missed"></span>Missed</span>
+      <span><span class="legend-dot legend-cancelled"></span>Cancelled</span>
+      <span><span class="legend-dot legend-block"></span>Blocked out</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ treatment.name }} | {{ practice.name }}{% endblock %}
+{% block meta_description %}{{ treatment.summary }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'home' %}#treatments">Treatments</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ treatment.name }}</span>
+    </nav>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container treatment-detail-grid">
+    <div class="treatment-detail-main">
+      <div class="treatment-detail-head">
+        <img class="treatment-icon treatment-icon-large" src="{% static 'img/'|add:treatment.category|add:'.svg' %}" alt="" width="64" height="64">
+        <div>
+          <p class="eyebrow">{{ treatment.get_category_display }}</p>
+          <h1>{{ treatment.name }}</h1>
+          <p class="lead">{{ treatment.summary }}</p>
+        </div>
+      </div>
+      <div class="prose">
+        {{ treatment.description|linebreaks }}
+      </div>
+
+      <div class="good-to-know">
+        <h2>Good to know</h2>
+        <ul>
+          <li>The appointment lasts <strong>{{ treatment.duration_minutes }} minutes</strong>, with a ten-minute changeover afterwards so you are never rushed out.</li>
+          <li>Please arrive five minutes early for your first visit. Wear or bring loose, comfortable clothing.</li>
+          <li>Free to change or cancel online up to 24 hours before your appointment.</li>
+        </ul>
+      </div>
+
+      {% if treatment.therapists.all %}
+        <div class="detail-therapists">
+          <h2>Who offers this treatment</h2>
+          <div class="detail-therapist-list">
+            {% for therapist in treatment.therapists.all %}
+              {% if therapist.is_active %}
+                <div class="detail-therapist">
+                  {% if therapist.photo %}
+                    <img src="{% static therapist.photo %}" alt="" width="56" height="56">
+                  {% else %}
+                    <span class="avatar-initials avatar-small" aria-hidden="true">{{ therapist.initials }}</span>
+                  {% endif %}
+                  <div>
+                    <strong>{{ therapist.full_name }}</strong>
+                    <span>{{ therapist.title }}</span>
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="booking-aside">
+      <div class="price-card">
+        <p class="price-card-label">Price</p>
+        <p class="price-card-price">£{{ treatment.price|floatformat:"-2" }}</p>
+        <p class="price-card-meta">{{ treatment.duration_minutes }} minutes</p>
+        <a class="btn btn-clay btn-block btn-large" href="{% url 'book_therapist' treatment.slug %}">Book this treatment</a>
+        <a class="btn btn-ghost btn-block" href="{% url 'book_treatment' %}">See all treatments</a>
+        <p class="price-card-note">Not sure if this is the right treatment? Call us on <a href="{{ practice.phone_href }}">{{ practice.phone }}</a> and we will point you the right way.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if other_treatments %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Also at Linden</p>
+      <h2>Other treatments</h2>
+    </div>
+    <div class="treatment-grid treatment-grid-compact">
+      {% for other in other_treatments %}
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <img class="treatment-icon" src="{% static 'img/'|add:other.category|add:'.svg' %}" alt="" width="48" height="48">
+            <span class="pill pill-category">{{ other.get_category_display }}</span>
+          </div>
+          <h3><a href="{% url 'treatment_detail' other.slug %}">{{ other.name }}</a></h3>
+          <p>{{ other.summary }}</p>
+          <div class="treatment-meta">
+            <span class="meta-duration">{{ other.duration_minutes }} min</span>
+            <span class="meta-price">£{{ other.price|floatformat:"-2" }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Portrait illustration of Priya Nair">
+  <rect width="240" height="240" fill="#F6E6DC"/>
+  <circle cx="120" cy="100" r="76" fill="#FCF2EA"/>
+  <path d="M62 112c0-46 24-74 58-74s58 28 58 74v72c-11 8-25 12-39 12H101c-14 0-28-4-39-12Z" fill="#231C1A"/>
+  <rect x="104" y="136" width="32" height="48" rx="15" fill="#9C6444"/>
+  <path d="M32 240c5-46 40-74 88-74s83 28 88 74Z" fill="#C99A3E"/>
+  <path d="M100 170c5 11 13 18 20 18s15-7 20-18c-7 5-14 7-20 7s-13-2-20-7Z" fill="#A67B2C"/>
+  <ellipse cx="120" cy="104" rx="41" ry="48" fill="#B77B57"/>
+  <circle cx="79" cy="108" r="7" fill="#9C6444"/>
+  <circle cx="161" cy="108" r="7" fill="#9C6444"/>
+  <circle cx="78" cy="120" r="4" fill="#E8C36A"/>
+  <circle cx="162" cy="120" r="4" fill="#E8C36A"/>
+  <path d="M78 100c1-34 18-53 43-53 23 0 40 17 42 50-10-15-23-24-36-27-6 14-24 24-49 30Z" fill="#231C1A"/>
+</svg>

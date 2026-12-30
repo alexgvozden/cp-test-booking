@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Choose a time | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    {% include "practice/booking/_steps.html" %}
+    <div class="chosen-bar">
+      <div>
+        <p class="chosen-label">Treatment</p>
+        <p class="chosen-value">{{ treatment.name }}</p>
+      </div>
+      <div>
+        <p class="chosen-label">Therapist</p>
+        <p class="chosen-value">{% if therapist %}{{ therapist.full_name }}{% else %}Any available{% endif %}</p>
+      </div>
+      <div>
+        <p class="chosen-label">Day</p>
+        <p class="chosen-value">{{ day_label }}</p>
+      </div>
+      <a class="text-link" href="{% url 'book_day' treatment.slug therapist_token %}">Change</a>
+    </div>
+
+    <div class="page-intro">
+      <h1>Free times on {{ day_label }}</h1>
+      <p class="lead">All times are in UK time. Pick the one that works for you.</p>
+    </div>
+
+    {% if slots %}
+      <div class="slot-grid">
+        {% for slot in slots %}
+          <a class="slot-card" href="{% url 'book_details' treatment.slug therapist_token day|date:'Y-m-d' slot.time_label %}">
+            <span class="slot-time">{{ slot.time_label }}</span>
+            {% if not therapist %}
+              <span class="slot-sub">with {{ slot.therapist.full_name }}</span>
+            {% else %}
+              <span class="slot-sub">{{ slot.room.name }}</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>{% if reason %}No times available{% else %}No free times on this day{% endif %}</h2>
+        <p>{{ reason|default:"Every available slot on this day is taken or outside our opening hours for this treatment. Please try another day." }}</p>
+      </div>
+    {% endif %}
+
+    <p class="back-link"><a href="{% url 'book_day' treatment.slug therapist_token %}">&larr; Choose another day</a></p>
+  </div>
+</section>
+{% endblock %}

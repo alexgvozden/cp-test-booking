@@ -1,0 +1,17 @@
+<ol class="booking-steps" aria-label="Booking progress">
+  <li class="{% if step == 1 %}is-current{% elif step > 1 %}is-done{% endif %}"{% if step == 1 %} aria-current="step"{% endif %}>
+    <span class="step-dot">1</span><span class="step-name">Treatment</span>
+  </li>
+  <li class="{% if step == 2 %}is-current{% elif step > 2 %}is-done{% endif %}"{% if step == 2 %} aria-current="step"{% endif %}>
+    <span class="step-dot">2</span><span class="step-name">Therapist</span>
+  </li>
+  <li class="{% if step == 3 %}is-current{% elif step > 3 %}is-done{% endif %}"{% if step == 3 %} aria-current="step"{% endif %}>
+    <span class="step-dot">3</span><span class="step-name">Day</span>
+  </li>
+  <li class="{% if step == 4 %}is-current{% elif step > 4 %}is-done{% endif %}"{% if step == 4 %} aria-current="step"{% endif %}>
+    <span class="step-dot">4</span><span class="step-name">Time</span>
+  </li>
+  <li class="{% if step == 5 %}is-current{% elif step > 5 %}is-done{% endif %}"{% if step == 5 %} aria-current="step"{% endif %}>
+    <span class="step-dot">5</span><span class="step-name">Your details</span>
+  </li>
+</ol>

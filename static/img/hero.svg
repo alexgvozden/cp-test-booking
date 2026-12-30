@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-label="Illustration of a calm treatment room with a couch, a plant and a window">
+  <defs>
+    <clipPath id="frame">
+      <rect width="640" height="520" rx="24"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="640" height="520" fill="#F7F0E4"/>
+    <rect y="386" width="640" height="134" fill="#E9DAC5"/>
+    <path d="M0 386h640" stroke="#D8C6AE" stroke-width="3"/>
+
+    <!-- window -->
+    <path d="M404 162a86 86 0 0 1 172 0v138H404Z" fill="#DCEAE6" stroke="#FFFDF9" stroke-width="12"/>
+    <path d="M490 76v224M404 206h172" stroke="#FFFDF9" stroke-width="8"/>
+    <circle cx="544" cy="132" r="22" fill="#F1C475"/>
+    <path d="M410 292c26-26 52-30 82-10 22-18 50-20 78-2v22H410Z" fill="#A9C4B2"/>
+    <path d="M404 300h172" stroke="#FFFDF9" stroke-width="10"/>
+
+    <!-- framed leaf print -->
+    <rect x="76" y="78" width="112" height="140" rx="10" fill="#FFFDF9" stroke="#D9C9B2" stroke-width="5"/>
+    <rect x="92" y="94" width="80" height="108" rx="4" fill="#F4EEE2"/>
+    <path d="M132 178c-16-14-20-36-10-58 12 8 22 18 26 30 4-16 10-28 20-38 8 24 2 50-16 66Z" fill="#7C9A83"/>
+    <path d="M132 180c0-22 4-38 12-52" fill="none" stroke="#254B3D" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- plant -->
+    <path d="M150 378c-30-18-44-48-40-82 30 10 50 34 56 70" fill="#4E7A5E"/>
+    <path d="M158 380c-4-34 6-66 30-92 22 26 24 60 8 96" fill="#7C9A83"/>
+    <path d="M164 380c12-28 34-46 64-54-6 30-26 50-56 58" fill="#5E8A6D"/>
+    <path d="M158 372c-2-28-2-52 2-76M164 372c4-26 12-48 24-68" fill="none" stroke="#254B3D" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M122 376h74l-9 66h-56Z" fill="#C26A47"/>
+    <rect x="118" y="372" width="82" height="14" rx="7" fill="#A45233"/>
+
+    <!-- rug -->
+    <ellipse cx="372" cy="452" rx="212" ry="20" fill="#E1D2BC"/>
+
+    <!-- treatment couch -->
+    <rect x="248" y="206" width="34" height="48" rx="14" fill="#F1E2CB" transform="rotate(-8 265 230)"/>
+    <rect x="214" y="338" width="330" height="46" rx="14" fill="#FFFDF9" stroke="#D5C4AB" stroke-width="4"/>
+    <rect x="228" y="352" width="302" height="20" rx="8" fill="#F1E7D8"/>
+    <rect x="236" y="312" width="62" height="30" rx="9" fill="#E9C7AF"/>
+    <path d="M248 313v28M286 313v28" stroke="#C26A47" stroke-width="3" opacity="0.65"/>
+    <rect x="430" y="304" width="86" height="38" rx="14" fill="#E6EEE4" stroke="#C7D6C5" stroke-width="3"/>
+    <rect x="238" y="384" width="14" height="36" rx="4" fill="#A45233"/>
+    <rect x="506" y="384" width="14" height="36" rx="4" fill="#A45233"/>
+
+    <!-- side table and oil bottle -->
+    <rect x="556" y="352" width="56" height="8" rx="4" fill="#B98B63"/>
+    <rect x="578" y="360" width="10" height="42" rx="3" fill="#B98B63"/>
+    <rect x="572" y="328" width="22" height="26" rx="6" fill="#E6EEE4" stroke="#7C9A83" stroke-width="3"/>
+    <rect x="578" y="318" width="10" height="12" rx="3" fill="#254B3D"/>
+
+    <!-- small hanging leaf sprig -->
+    <path d="M300 34c14 22 16 46 6 72" fill="none" stroke="#7C9A83" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M306 66c10-3 18-10 22-20-11 1-19 8-22 20ZM303 86c-9-4-16-11-19-21 11 2 18 9 19 21Z" fill="#7C9A83"/>
+  </g>
+</svg>

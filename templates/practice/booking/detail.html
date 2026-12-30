@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Your appointment {{ booking.reference }} | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    {% if booking.status == "cancelled" %}
+      <div class="status-panel status-cancelled">
+        <p class="eyebrow">Cancelled</p>
+        <h1>This appointment has been cancelled</h1>
+        <p class="lead">The time has been released back to the diary. You can book a new appointment whenever you are ready.</p>
+      </div>
+    {% elif booking.status == "arrived" %}
+      <div class="status-panel status-muted">
+        <p class="eyebrow">Appointment</p>
+        <h1>Thank you for visiting</h1>
+        <p class="lead">This appointment is marked as attended. We hope it helped.</p>
+      </div>
+    {% elif booking.status == "missed" %}
+      <div class="status-panel status-muted">
+        <p class="eyebrow">Appointment</p>
+        <h1>This appointment was missed</h1>
+        <p class="lead">If you would like to rearrange, please book a new time or call us on {{ practice.phone }}.</p>
+      </div>
+    {% else %}
+      <div class="status-panel status-confirmed">
+        <span class="confirm-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <p class="eyebrow">Appointment confirmed</p>
+        <h1>You're booked in{% if booking.customer.first_name %}, {{ booking.customer.first_name }}{% endif %}.</h1>
+        <p class="lead">A confirmation email has been sent to {{ booking.customer.email }}. Keep this page or the email link to change or cancel.</p>
+      </div>
+    {% endif %}
+
+    <div class="ticket">
+      <div class="ticket-head">
+        <div>
+          <p class="ticket-ref-label">Reference</p>
+          <p class="ticket-ref">{{ booking.reference }}</p>
+        </div>
+        <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+      </div>
+      <dl class="ticket-details">
+        <div>
+          <dt>Treatment</dt>
+          <dd>{{ booking.treatment.name }} <span class="muted">({{ booking.treatment.duration_minutes }} minutes)</span></dd>
+        </div>
+        <div>
+          <dt>When</dt>
+          <dd>{{ booking.start|date:"l j F Y" }}, {{ booking.start|time:"H:i" }}–{{ booking.end|time:"H:i" }}</dd>
+        </div>
+        <div>
+          <dt>Therapist</dt>
+          <dd>{{ booking.therapist.full_name }}{% if booking.any_therapist %} <span class="muted">(first available)</span>{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Room</dt>
+          <dd>{{ booking.room.name }}</dd>
+        </div>
+        <div>
+          <dt>Price</dt>
+          <dd>£{{ booking.price|floatformat:"-2" }}</dd>
+        </div>
+        <div>
+          <dt>Booked for</dt>
+          <dd>{{ booking.customer.full_name }} · {{ booking.customer.email }} · {{ booking.customer.phone }}</dd>
+        </div>
+        {% if booking.note %}
+          <div class="ticket-note">
+            <dt>Your note</dt>
+            <dd>{{ booking.note|linebreaksbr }}</dd>
+          </div>
+        {% endif %}
+      </dl>
+    </div>
+
+    {% if can_change %}
+      <div class="manage-panel">
+        <h2>Need to change something?</h2>
+        <p>You can move or cancel this appointment free of charge until 24 hours before it starts ({{ booking.start|date:"l j F Y" }}, {{ booking.start|time:"H:i" }}).</p>
+        <div class="manage-actions">
+          <a class="btn btn-primary" href="{% url 'booking_change_day' booking.token %}">Change appointment</a>
+          <a class="btn btn-outline-danger" href="{% url 'booking_cancel' booking.token %}">Cancel appointment</a>
+        </div>
+      </div>
+    {% elif within_cutoff %}
+      <div class="notice notice-warm">
+        <strong>Less than 24 hours to go.</strong>
+        <p>To change or cancel this appointment, please call the practice on <a href="{{ practice.phone_href }}">{{ practice.phone }}</a>.</p>
+      </div>
+    {% endif %}
+
+    <div class="after-actions">
+      <a class="btn btn-ghost" href="{% url 'home' %}">Back to home</a>
+      {% if user.is_authenticated and user.role == "customer" %}
+        <a class="btn btn-primary" href="{% url 'my_bookings' %}">Go to my bookings</a>
+      {% else %}
+        <a class="btn btn-primary" href="{% url 'book_treatment' %}">Book another treatment</a>
+      {% endif %}
+      {% if booking.status == "cancelled" %}
+        <a class="btn btn-clay" href="{% url 'book_treatment' %}">Book a new time</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

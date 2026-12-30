@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Change appointment {{ booking.reference }} | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-narrow">
+    <div class="chosen-bar">
+      <div>
+        <p class="chosen-label">Current appointment</p>
+        <p class="chosen-value">{{ booking.treatment.name }}</p>
+      </div>
+      <div>
+        <p class="chosen-label">Therapist</p>
+        <p class="chosen-value">{{ booking.therapist.full_name }}</p>
+      </div>
+      <div>
+        <p class="chosen-label">Now</p>
+        <p class="chosen-value">{{ booking.start|date:"D j M, H:i" }}</p>
+      </div>
+      <a class="text-link" href="{% url 'booking_detail' booking.token %}">Back to booking</a>
+    </div>
+
+    <div class="page-intro">
+      <p class="eyebrow">Change appointment</p>
+      <h1>Choose a new day</h1>
+      <p class="lead">Pick a day below for {{ therapist_choice.full_name|default:"any available therapist" }}. Your current time stays reserved until you confirm the new one.</p>
+    </div>
+
+    <div class="day-grid">
+      {% for day in days %}
+        {% if day.closed or not day.count %}
+          <div class="day-card is-unavailable" aria-disabled="true">
+            <span class="day-weekday">{{ day.weekday }}</span>
+            <span class="day-number">{{ day.day_number }}</span>
+            <span class="day-month">{{ day.month }}</span>
+            <span class="day-count">{% if day.closed %}Closed{% else %}Fully booked{% endif %}</span>
+          </div>
+        {% else %}
+          <a class="day-card{% if day.is_today %} is-today{% endif %}" href="{% url 'booking_change_time' booking.token day.date|date:'Y-m-d' %}">
+            <span class="day-weekday">{% if day.is_today %}Today{% elif day.is_tomorrow %}Tomorrow{% else %}{{ day.weekday }}{% endif %}</span>
+            <span class="day-number">{{ day.day_number }}</span>
+            <span class="day-month">{{ day.month }}</span>
+            <span class="day-count">{{ day.count }} time{{ day.count|pluralize }}</span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <form class="date-jump" method="post" action="{{ request.path }}">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="{{ form.date.id_for_label }}">Looking further ahead? Pick any date up to 60 days from now</label>
+        <div class="date-jump-row">
+          {{ form.date }}
+          <button class="btn btn-primary" type="submit">See times</button>
+        </div>
+        {% for error in form.date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    </form>
+
+    <p class="back-link"><a href="{% url 'booking_detail' booking.token %}">&larr; Back to my appointment</a></p>
+  </div>
+</section>
+{% endblock %}

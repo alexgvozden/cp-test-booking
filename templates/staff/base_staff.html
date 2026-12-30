@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block subnav %}
+<div class="staff-bar">
+  <div class="container staff-bar-inner">
+    <span class="staff-label">Staff</span>
+    <nav class="staff-nav" aria-label="Staff">
+      <a href="{% url 'staff_day' %}"{% if request.resolver_match.url_name == 'staff_day' %} class="is-active" aria-current="page"{% endif %}>Day view</a>
+      <a href="{% url 'staff_week' %}"{% if request.resolver_match.url_name == 'staff_week' %} class="is-active" aria-current="page"{% endif %}>Week view</a>
+      <a href="{% url 'staff_block' %}"{% if request.resolver_match.url_name == 'staff_block' %} class="is-active" aria-current="page"{% endif %}>Block out time</a>
+      <a href="{% url 'staff_customers' %}"{% if request.resolver_match.url_name == 'staff_customers' or request.resolver_match.url_name == 'staff_customer_detail' %} class="is-active" aria-current="page"{% endif %}>Customers</a>
+      <a href="{% url 'staff_mail' %}"{% if request.resolver_match.url_name == 'staff_mail' %} class="is-active" aria-current="page"{% endif %}>Outbox</a>
+      {% if user.is_superuser %}
+        <a href="{% url 'admin:index' %}">Admin</a>
+      {% endif %}
+    </nav>
+    <span class="staff-user">Signed in as {{ user.get_full_name }}</span>
+  </div>
+</div>
+{% endblock %}

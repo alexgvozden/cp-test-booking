@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in | {{ practice.name }}{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container container-xs">
+    <div class="auth-card">
+      <p class="eyebrow">Welcome back</p>
+      <h1>Sign in</h1>
+      <p class="lead">Sign in to see and manage your appointments. Staff can sign in here too.</p>
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" action="" class="booking-form" novalidate>
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn btn-primary btn-large btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="auth-note">Booking an appointment does not need an account – we email you a private link to view, change or cancel it. If you have booked with this email address before, signing in shows those appointments here.</p>
+      <p class="back-link"><a href="{% url 'home' %}">&larr; Back to home</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
