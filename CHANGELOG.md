@@ -30,3 +30,5 @@ calendar-style releases.
   the next available appointment for each treatment and therapist shown up to
   60 days ahead, and each therapist card showing when they are next free.
 - Treatment icons tidied into `static/img/icons/`.
+- When changing an appointment online, patients can update the note for their
+  therapist at the same time.

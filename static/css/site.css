@@ -738,6 +738,7 @@ select { appearance: auto; }
 .slot-time { font-family: var(--serif); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
 .slot-sub { font-size: 0.76rem; color: var(--muted); text-align: center; }
 .slot-form { margin: 0; }
+.change-note-field { margin: 20px 0 0; }
 
 .empty-state {
   background: var(--paper);

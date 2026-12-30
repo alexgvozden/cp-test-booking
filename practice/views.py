@@ -467,8 +467,9 @@ def booking_change_time(request, token, date_str):
             messages.error(request, "Please choose a time.")
             return redirect(time_url)
         start = local_dt(day, chosen_time)
+        note = (request.POST.get("note") or "").strip()
         try:
-            reschedule_booking(booking, day=day, start=start)
+            reschedule_booking(booking, day=day, start=start, note=note)
         except BookingError as exc:
             messages.error(request, str(exc))
             return redirect(time_url)
