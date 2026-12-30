@@ -3,6 +3,11 @@ set -e
 
 cd /app
 
+# When a different command is given (for example /app/worker), run it as is.
+if [ "$#" -gt 0 ]; then
+  exec "$@"
+fi
+
 python manage.py migrate --noinput
 python manage.py seed_data --if-empty
 

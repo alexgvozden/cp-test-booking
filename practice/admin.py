@@ -1,6 +1,12 @@
+from datetime import timedelta
+
+from django import forms
 from django.contrib import admin
+from psycopg.types.range import Range
 
 from .models import (
+    ACTIVE_STATUSES,
+    BUFFER_MINUTES,
     BlockOut,
     Booking,
     ClosedDay,
@@ -11,6 +17,49 @@ from .models import (
     TherapistHours,
     Treatment,
 )
+from .scheduling import format_time
+
+
+class BookingAdminForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = "__all__"
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("start")
+        end = cleaned.get("end")
+        therapist = cleaned.get("therapist")
+        room = cleaned.get("room")
+        status = cleaned.get("status")
+        if start and end and end <= start:
+            self.add_error("end", "The end time must be after the start time.")
+            return cleaned
+        if start and end and therapist and room and status in ACTIVE_STATUSES:
+            clash_range = Range(start, end + timedelta(minutes=BUFFER_MINUTES))
+            others = (
+                Booking.objects.filter(status__in=ACTIVE_STATUSES, block__overlap=clash_range)
+                .exclude(pk=self.instance.pk)
+                .select_related("therapist", "room")
+                .order_by("start")
+            )
+            for other in others:
+                when = format_time(other.start)
+                if other.therapist_id == therapist.id:
+                    self.add_error(
+                        None,
+                        f"{therapist.full_name} is already booked at {when} "
+                        f"({other.reference}). Cancel or move that booking first.",
+                    )
+                    break
+                if other.room_id == room.id:
+                    self.add_error(
+                        None,
+                        f"{room.name} is already booked at {when} "
+                        f"({other.reference}). Cancel or move that booking first.",
+                    )
+                    break
+        return cleaned
 
 
 class TherapistHoursInline(admin.TabularInline):
@@ -62,6 +111,7 @@ class ClosedDayAdmin(admin.ModelAdmin):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
+    form = BookingAdminForm
     list_display = (
         "reference",
         "start",

@@ -354,7 +354,7 @@ class Command(BaseCommand):
         rng = random.Random(41)
         today = today_local(now)
 
-        staff = User.objects.create_superuser(
+        User.objects.create_superuser(
             email=STAFF_EMAIL,
             password=seed_password,
             first_name="Helen",

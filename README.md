@@ -6,10 +6,9 @@ Built with Django 5.2 (Python 3.13), PostgreSQL 17, gunicorn and WhiteNoise. All
 
 ## Run it locally
 
-1. Have PostgreSQL 17 running; set `DATABASE_URL` (default `postgres://postgres:postgres@127.0.0.1:8192/cp_test_booking`).
-2. `uv sync` then `uv run python manage.py migrate` and `uv run python manage.py seed_data --if-empty`.
-3. `uv run python manage.py runserver 0.0.0.0:8191`; worker: `uv run python manage.py run_worker` (every 30 seconds; add `--once` for one pass).
-4. Tests: `uv run python manage.py test` (needs Postgres 17; `DATABASE_URL` is used).
+1. Have PostgreSQL 17 running and set `DATABASE_URL` (default `postgres://postgres:postgres@127.0.0.1:8192/cp_test_booking`).
+2. `uv sync`, `uv run python manage.py migrate`, `uv run python manage.py seed_data --if-empty`, then `uv run python manage.py runserver 0.0.0.0:8191`.
+3. Worker: `uv run python manage.py run_worker` (every 30 seconds; `--once` for one pass). Tests: `uv run python manage.py test` (uses `DATABASE_URL`, needs PostgreSQL 17).
 
 ## Deploy
 
@@ -18,5 +17,4 @@ Build the root `Dockerfile` (linux/amd64, label `cp-try=1`; pass `RELEASE` as a 
 ## Starter sign-ins (after seeding)
 
 - Staff / owner (also Django admin at `/admin/`): `helen@lindenphysio.co.uk`
-- Customer: `tom.whitaker@example.com`
-- Password for both: value of `SEED_PASSWORD`, default `letmein-please`.
+- Customer: `tom.whitaker@example.com`; password for both is `SEED_PASSWORD` (default `letmein-please`).
