@@ -232,6 +232,8 @@ class PublicAndBookingTests(PracticeMixin, TestCase):
         self.assertContains(detail, "A firm, focused treatment for people who train.")
         self.assertContains(detail, "60 minutes")
         self.assertContains(detail, reverse("book_therapist", kwargs={"treatment_slug": "sports-massage"}))
+        self.assertContains(detail, 'src="/static/img/icons/massage.svg"', count=2)
+        self.assertContains(detail, 'src="/static/img/icons/physiotherapy.svg"', count=1)
 
     def test_booking_flow_creates_booking_mail_and_shows_in_my_bookings(self):
         customer_user = User.objects.create_user(
