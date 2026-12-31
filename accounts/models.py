@@ -76,6 +76,7 @@ class Customer(models.Model):
     last_name = models.CharField(max_length=80)
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=30)
+    staff_note = models.TextField(blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

@@ -91,6 +91,32 @@ class DateChoiceForm(forms.Form):
             attrs["max"] = max_date.isoformat()
 
 
+class CustomerContactForm(forms.Form):
+    phone = forms.CharField(
+        label="Phone number",
+        max_length=30,
+        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+        error_messages={"required": "Please enter a phone number."},
+    )
+    staff_note = forms.CharField(
+        label="Notes for the team",
+        required=False,
+        max_length=1000,
+        widget=forms.Textarea(
+            attrs={
+                "rows": 3,
+                "placeholder": "Preferences, access needs or anything the team should know before a visit.",
+            }
+        ),
+    )
+
+    def clean_phone(self):
+        value = self.cleaned_data["phone"].strip()
+        if not re.fullmatch(r"[0-9+()\-.\s]{7,30}", value) or _digit_count(value) < 7:
+            raise forms.ValidationError("Please enter a valid phone number.")
+        return value
+
+
 class BlockOutForm(forms.Form):
     date = forms.DateField(
         label="Date",

@@ -50,11 +50,28 @@
       <h2>Time to listen, hands-on treatment, a plan that fits you.</h2>
       <p class="section-intro">Every appointment includes a short conversation about what is going on and what you want to get back to. Appointments are 30, 45, 60 or 90 minutes, with a ten-minute changeover between patients.</p>
     </div>
-    <div class="treatment-grid">
+    <div class="treatment-finder">
+      <div class="filter-chips" role="group" aria-label="Treatment type">
+        <button type="button" class="filter-chip is-active" data-treatment-filter="all" aria-pressed="true">All</button>
+        {% for category in categories %}
+          <button type="button" class="filter-chip" data-treatment-filter="{{ category.value }}" aria-pressed="false">{{ category.label }}</button>
+        {% endfor %}
+      </div>
+      <div class="treatment-search">
+        <label class="visually-hidden" for="treatment-search">Search treatments</label>
+        <input id="treatment-search" type="search" name="q" placeholder="Search treatments, e.g. massage or back" autocomplete="off">
+      </div>
+      <p class="treatment-filter-status">
+        <span id="treatment-summary">Showing all {{ treatments|length }} treatments</span>
+        &middot;
+        <span id="treatment-next">{% if next_overall %}Next available: {{ next_overall.next_free.day_label }} at {{ next_overall.next_free.time_label }}{% else %}No times in the next 60 days{% endif %}</span>
+      </p>
+    </div>
+    <div class="treatment-grid" id="treatment-grid">
       {% for treatment in treatments %}
-        <article class="treatment-card">
+        <article class="treatment-card" data-category="{{ treatment.category }}" data-next-slot="{% if treatment.next_any %}{{ treatment.next_any.next_free.start.isoformat }}{% else %}9999-12-31T23:59{% endif %}" data-next-label="{% if treatment.next_any %}{{ treatment.next_any.next_free.day_label }} at {{ treatment.next_any.next_free.time_label }}{% else %}no times in the next 60 days{% endif %}">
           <div class="treatment-card-top">
-            <img class="treatment-icon" src="{% static 'img/'|add:treatment.category|add:'.svg' %}" alt="" width="48" height="48">
+            <img class="treatment-icon" src="{% static 'img/icons/'|add:treatment.category|add:'.svg' %}" alt="" width="48" height="48">
             <span class="pill pill-category">{{ treatment.get_category_display }}</span>
           </div>
           <h3><a href="{% url 'treatment_detail' treatment.slug %}">{{ treatment.name }}</a></h3>
@@ -63,9 +80,32 @@
             <span class="meta-duration">{{ treatment.duration_minutes }} min</span>
             <span class="meta-price">£{{ treatment.price|floatformat:"-2" }}</span>
           </div>
+          <div class="treatment-next">
+            {% if treatment.next_any %}
+              <p class="treatment-next-main">Next available: <strong>{{ treatment.next_any.next_free.day_label }} at {{ treatment.next_any.next_free.time_label }}</strong></p>
+              <ul class="treatment-next-list" aria-label="Next available with each therapist">
+                {% for row in treatment.therapist_rows %}
+                  <li>
+                    <span>{{ row.therapist.full_name }}</span>
+                    {% if row.next_free %}
+                      <span>{{ row.next_free.day_label }} at {{ row.next_free.time_label }}</span>
+                    {% else %}
+                      <span>No times in the next 60 days</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="treatment-next-main">No times in the next 60 days &ndash; call us on {{ practice.phone }}</p>
+            {% endif %}
+          </div>
           <a class="text-link" href="{% url 'book_therapist' treatment.slug %}">Book this treatment &rarr;</a>
         </article>
       {% endfor %}
+    </div>
+    <div class="empty-state" id="treatment-no-matches" hidden>
+      <h3>No treatments match your search</h3>
+      <p>Try a different word, or clear the search to see every treatment and its next available times.</p>
     </div>
   </div>
 </section>
@@ -98,6 +138,14 @@
                 <li>Hours by arrangement</li>
               {% endfor %}
             </ul>
+            <p class="therapist-next">
+              {% if therapist.next_free %}
+                Next free: <strong>{{ therapist.next_free.day_label }} at {{ therapist.next_free.time_label }}</strong><br>
+                <span>{{ therapist.next_free.treatment.name }}</span>
+              {% else %}
+                No free times in the next four weeks &ndash; call us on {{ practice.phone }}
+              {% endif %}
+            </p>
           </div>
         </article>
       {% endfor %}
@@ -188,4 +236,5 @@
     <a class="btn btn-cream btn-large" href="{% url 'book_treatment' %}">Book an appointment</a>
   </div>
 </section>
+<script src="{% static 'js/treatment-finder.js' %}" defer></script>
 {% endblock %}

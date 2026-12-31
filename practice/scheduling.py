@@ -444,7 +444,7 @@ def can_customer_change(booking, now=None):
     )
 
 
-def reschedule_booking(booking, *, day, start, by_staff=False, now=None):
+def reschedule_booking(booking, *, day, start, by_staff=False, now=None, note=None):
     from .notifications import log_email
 
     now = now or timezone.now()
@@ -478,8 +478,19 @@ def reschedule_booking(booking, *, day, start, by_staff=False, now=None):
                 booking.room = slot.room
                 booking.start = slot.start
                 booking.end = slot.end
+                if note is not None:
+                    booking.note = note.strip()
                 booking.reminder_sent_at = None
-                booking.save()
+                booking.save(
+                    update_fields=[
+                        "therapist",
+                        "room",
+                        "start",
+                        "end",
+                        "reminder_sent_at",
+                        "updated_at",
+                    ]
+                )
         except IntegrityError:
             raise SlotUnavailable(
                 "Sorry, that time has just been taken. Please choose another time."

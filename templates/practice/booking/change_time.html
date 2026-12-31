@@ -42,6 +42,10 @@
             </button>
           {% endfor %}
         </div>
+        <div class="form-field change-note-field">
+          <label for="change-note">Anything we should know? (optional)</label>
+          <textarea id="change-note" name="note" rows="3" placeholder="Injuries, areas to focus on, accessibility needs or anything else.">{{ booking.note }}</textarea>
+        </div>
       </form>
     {% else %}
       <div class="empty-state">

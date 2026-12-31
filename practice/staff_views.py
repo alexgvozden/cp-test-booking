@@ -16,7 +16,7 @@ from psycopg.types.range import Range
 
 from accounts.models import Customer
 
-from .forms import BlockOutForm
+from .forms import BlockOutForm, CustomerContactForm
 from .models import (
     ACTIVE_STATUSES,
     BlockOut,
@@ -356,6 +356,18 @@ def customer_search(request):
 @staff_required
 def customer_detail(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
+    if request.method == "POST":
+        form = CustomerContactForm(request.POST)
+        if form.is_valid():
+            customer.phone = form.cleaned_data["phone"]
+            customer.staff_note = form.cleaned_data["staff_note"].strip()
+            customer.save(update_fields=["staff_note"])
+            messages.success(request, f"Saved the record for {customer.full_name}.")
+            return redirect("staff_customer_detail", pk=customer.pk)
+    else:
+        form = CustomerContactForm(
+            initial={"phone": customer.phone, "staff_note": customer.staff_note}
+        )
     bookings = list(
         customer.bookings.select_related("treatment", "therapist", "room").order_by("-start")
     )
@@ -370,11 +382,13 @@ def customer_detail(request, pk):
     attended = [b for b in bookings if b.status == Booking.Status.ARRIVED]
     total_spent = sum((b.price for b in attended), 0)
     last_visit = max((b.start for b in attended), default=None)
+    first_visit = attended[-1].start
     return render(
         request,
         "staff/customer_detail.html",
         {
             "customer": customer,
+            "form": form,
             "upcoming": upcoming,
             "past": past,
             "arrived_count": arrived,
@@ -382,6 +396,7 @@ def customer_detail(request, pk):
             "cancelled_count": cancelled,
             "total_spent": total_spent,
             "last_visit": last_visit,
+            "first_visit": first_visit,
             "now": now,
         },
     )
