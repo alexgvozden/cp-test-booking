@@ -9,6 +9,7 @@ dependencies = [
     "gunicorn>=23.0",
     "psycopg[binary]>=3.2",
     "whitenoise>=6.9",
+    "continuous-product>=0.1.0",
 ]
 
 [dependency-groups]
