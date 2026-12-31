@@ -117,11 +117,16 @@ def booking_window(now=None):
     return today, today + timedelta(days=BOOKING_WINDOW_DAYS)
 
 
-def practice_window(day):
+def practice_window(day, cache=None):
     """Return (opens, closes) as aware datetimes, or None when closed."""
-    if ClosedDay.objects.filter(date=day).exists():
-        return None
-    hours = OpeningHours.objects.filter(weekday=day.weekday()).first()
+    if cache is not None:
+        if day in cache.closed_dates:
+            return None
+        hours = cache.opening_hours.get(day.weekday())
+    else:
+        if ClosedDay.objects.filter(date=day).exists():
+            return None
+        hours = OpeningHours.objects.filter(weekday=day.weekday()).first()
     if hours is None or hours.is_closed or not hours.opens_at or not hours.closes_at:
         return None
     opens = local_dt(day, hours.opens_at)
@@ -131,19 +136,22 @@ def practice_window(day):
     return opens, closes
 
 
-def therapist_window(therapist, day):
-    hours = TherapistHours.objects.filter(therapist=therapist, weekday=day.weekday()).first()
+def therapist_window(therapist, day, cache=None):
+    if cache is not None:
+        hours = cache.therapist_hours.get((therapist.pk, day.weekday()))
+    else:
+        hours = TherapistHours.objects.filter(therapist=therapist, weekday=day.weekday()).first()
     if hours is None:
         return None
     return local_dt(day, hours.starts_at), local_dt(day, hours.ends_at)
 
 
-def day_window(therapist, day):
+def day_window(therapist, day, cache=None):
     """Intersection of practice opening hours and the therapist's own hours."""
-    practice = practice_window(day)
+    practice = practice_window(day, cache=cache)
     if practice is None:
         return None
-    own = therapist_window(therapist, day)
+    own = therapist_window(therapist, day, cache=cache)
     if own is None:
         return None
     opens = max(practice[0], own[0])
@@ -151,6 +159,40 @@ def day_window(therapist, day):
     if opens >= closes:
         return None
     return opens, closes
+
+
+class AvailabilityCache:
+    """Request-scoped snapshot of the diary data needed for repeated searches."""
+
+    def __init__(self, start, end):
+        self.closed_dates = set(
+            ClosedDay.objects.filter(date__gte=start, date__lte=end).values_list(
+                "date", flat=True
+            )
+        )
+        self.opening_hours = {hours.weekday: hours for hours in OpeningHours.objects.all()}
+        self.therapist_hours = {
+            (hours.therapist_id, hours.weekday): hours
+            for hours in TherapistHours.objects.all()
+        }
+        self.rooms = list(
+            Room.objects.filter(is_active=True).order_by("display_order", "name")
+        )
+        range_start = local_dt(start, time(0, 0))
+        range_end = local_dt(end + timedelta(days=1), time(0, 0)) + timedelta(
+            minutes=BUFFER_MINUTES
+        )
+        self.bookings = list(
+            Booking.objects.filter(
+                status__in=ACTIVE_STATUSES,
+                block__overlap=Range(range_start, range_end),
+            )
+        )
+        self.blocks = list(
+            BlockOut.objects.filter(
+                block__overlap=Range(range_start, range_end),
+            )
+        )
 
 
 def resolve_therapist(treatment, token):
@@ -168,14 +210,20 @@ def _overlaps(ranges, start, end):
 
 
 def free_slots(
-    treatment, day, therapist=None, ignore_booking=None, now=None, ignore_window=False
+    treatment,
+    day,
+    therapist=None,
+    ignore_booking=None,
+    now=None,
+    ignore_window=False,
+    cache=None,
 ):
     """All free start times for a treatment on a local date, in London time."""
     now = now or timezone.now()
     today = today_local(now)
     if not ignore_window and (day < today or day > today + timedelta(days=BOOKING_WINDOW_DAYS)):
         return []
-    practice = practice_window(day)
+    practice = practice_window(day, cache=cache)
     if practice is None:
         return []
 
@@ -190,26 +238,44 @@ def free_slots(
 
     windows = {}
     for candidate in therapists:
-        window = day_window(candidate, day)
+        window = day_window(candidate, day, cache=cache)
         if window is not None:
             windows[candidate.id] = window
     if not windows:
         return []
 
-    rooms = list(Room.objects.filter(is_active=True).order_by("display_order", "name"))
+    if cache is not None:
+        rooms = cache.rooms
+    else:
+        rooms = list(Room.objects.filter(is_active=True).order_by("display_order", "name"))
     if not rooms:
         return []
 
     day_start = local_dt(day, time(0, 0))
     day_end = local_dt(day + timedelta(days=1), time(0, 0)) + timedelta(minutes=BUFFER_MINUTES)
 
-    bookings_qs = Booking.objects.filter(
-        status__in=ACTIVE_STATUSES, block__overlap=Range(day_start, day_end)
-    )
-    if ignore_booking is not None and ignore_booking.pk:
-        bookings_qs = bookings_qs.exclude(pk=ignore_booking.pk)
-    bookings = list(bookings_qs)
-    blocks = list(BlockOut.objects.filter(block__overlap=Range(day_start, day_end)))
+    if cache is not None:
+        bookings = [
+            booking
+            for booking in cache.bookings
+            if booking.start < day_end
+            and booking.end + timedelta(minutes=BUFFER_MINUTES) > day_start
+        ]
+        if ignore_booking is not None and ignore_booking.pk:
+            bookings = [booking for booking in bookings if booking.pk != ignore_booking.pk]
+        blocks = [
+            block
+            for block in cache.blocks
+            if block.start < day_end and block.end > day_start
+        ]
+    else:
+        bookings_qs = Booking.objects.filter(
+            status__in=ACTIVE_STATUSES, block__overlap=Range(day_start, day_end)
+        )
+        if ignore_booking is not None and ignore_booking.pk:
+            bookings_qs = bookings_qs.exclude(pk=ignore_booking.pk)
+        bookings = list(bookings_qs)
+        blocks = list(BlockOut.objects.filter(block__overlap=Range(day_start, day_end)))
 
     occupied_by_therapist = defaultdict(list)
     occupied_by_room = defaultdict(list)
@@ -299,6 +365,32 @@ def available_days(treatment, therapist=None, now=None, num_days=14, ignore_book
             }
         )
     return days
+
+
+def next_free_appointment(
+    treatment, therapist=None, now=None, num_days=BOOKING_WINDOW_DAYS, cache=None
+):
+    """The soonest free appointment for a treatment, searching day by day."""
+    now = now or timezone.now()
+    today, last = booking_window(now)
+    for offset in range(num_days):
+        day = today + timedelta(days=offset)
+        if day > last:
+            break
+        slots = free_slots(
+            treatment, day, therapist=therapist, now=now, cache=cache
+        )
+        if not slots:
+            continue
+        slot = slots[0]
+        return {
+            "start": slot.start,
+            "day": day,
+            "day_label": format_day(day),
+            "time_label": slot.time_label,
+            "free_count": len(slots),
+        }
+    return None
 
 
 def blockout_conflicts(start, end, therapist=None, room=None):

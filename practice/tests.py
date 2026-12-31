@@ -3,6 +3,7 @@ from datetime import date, time, timedelta, timezone as dt_timezone
 from decimal import Decimal
 from io import StringIO
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.db import IntegrityError, connections, transaction
@@ -230,6 +231,18 @@ class PublicAndBookingTests(PracticeMixin, TestCase):
         self.assertContains(detail, "A firm, focused treatment for people who train.")
         self.assertContains(detail, "60 minutes")
         self.assertContains(detail, reverse("book_therapist", kwargs={"treatment_slug": "sports-massage"}))
+
+    def test_home_does_not_repeat_availability_searches(self):
+        with patch("practice.scheduling.free_slots", wraps=free_slots) as search:
+            response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(search.call_count, 20)
+        for treatment in response.context["treatments"]:
+            self.assertIsNotNone(treatment.next_any)
+            for row in treatment.therapist_rows:
+                self.assertIsNotNone(row["next_free"])
+        for therapist in response.context["therapists"]:
+            self.assertIsNotNone(therapist.next_free)
 
     def test_booking_flow_creates_booking_mail_and_shows_in_my_bookings(self):
         customer_user = User.objects.create_user(

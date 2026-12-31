@@ -10,6 +10,8 @@ calendar-style releases.
 
 - Staff customer history shows a dash for the first visit when a customer has
   no attended appointments yet.
+- The home page loads quickly again by reusing each treatment and therapist's
+  next free appointment instead of searching the whole booking window twice.
 
 ### Added
 

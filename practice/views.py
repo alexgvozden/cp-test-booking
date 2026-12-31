@@ -10,6 +10,7 @@ from .forms import BookingDetailsForm, DateChoiceForm
 from .models import BlockOut, Booking, ClosedDay, OpeningHours, Therapist, Treatment
 from .scheduling import (
     BOOKING_WINDOW_DAYS,
+    AvailabilityCache,
     BookingError,
     InvalidBooking,
     SlotUnavailable,
@@ -24,6 +25,7 @@ from .scheduling import (
     format_when,
     free_slots,
     local_dt,
+    next_free_appointment,
     now_local,
     parse_date,
     parse_time,
@@ -34,44 +36,39 @@ from .scheduling import (
 )
 
 
-def _next_free(treatment, therapist, now, days_ahead=BOOKING_WINDOW_DAYS):
+def _next_free(treatment, therapist, now, days_ahead=BOOKING_WINDOW_DAYS, cache=None):
     """The soonest free appointment with a therapist, up to the end of the booking window."""
-    days = available_days(
-        treatment, therapist=therapist, now=now, num_days=days_ahead
+    return next_free_appointment(
+        treatment,
+        therapist=therapist,
+        now=now,
+        num_days=days_ahead,
+        cache=cache,
     )
-    day_info = next((day for day in days if day["count"]), None)
-    if day_info is None:
-        return None
-    slots = free_slots(treatment, day_info["date"], therapist=therapist, now=now)
-    if not slots:
-        return None
-    slot = slots[0]
-    return {
-        "start": slot.start,
-        "day": day_info["date"],
-        "day_label": format_day(day_info["date"]),
-        "time_label": slot.time_label,
-        "free_count": day_info["count"],
-    }
 
 
 def home(request):
     now = timezone.now()
     today = today_local(now)
+    _, last = booking_window(now)
+    availability = AvailabilityCache(today, last)
     treatments = list(
         Treatment.objects.filter(is_active=True).prefetch_related("therapists")
     )
     next_overall = None
+    next_free_by_pair = {}
     therapist_treatments = {}
     for treatment in treatments:
         therapist_rows = []
         for therapist in treatment.therapists.all():
             if not therapist.is_active:
                 continue
+            next_free = _next_free(treatment, therapist, now, cache=availability)
+            next_free_by_pair[(treatment.pk, therapist.pk)] = next_free
             therapist_rows.append(
                 {
                     "therapist": therapist,
-                    "next_free": _next_free(treatment, therapist, now),
+                    "next_free": next_free,
                 }
             )
             therapist_treatments.setdefault(therapist.pk, []).append(treatment)
@@ -90,12 +87,17 @@ def home(request):
     therapists = list(
         Therapist.objects.filter(is_active=True).prefetch_related("hours")
     )
+    therapist_cutoff = today + timedelta(days=27)
     for therapist in therapists:
         next_free = None
         for treatment in therapist_treatments.get(therapist.pk, []):
-            candidate = _next_free(treatment, therapist, now, days_ahead=28)
-            if candidate and (
-                next_free is None or candidate["start"] < next_free["start"]
+            candidate = next_free_by_pair.get((treatment.pk, therapist.pk))
+            if (
+                candidate
+                and candidate["day"] <= therapist_cutoff
+                and (
+                    next_free is None or candidate["start"] < next_free["start"]
+                )
             ):
                 next_free = dict(candidate, treatment=treatment)
         therapist.next_free = next_free
