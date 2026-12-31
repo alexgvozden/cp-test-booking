@@ -10,6 +10,8 @@ calendar-style releases.
 
 - Staff customer history shows a dash for the first visit when a customer has
   no attended appointments yet.
+- The treatment finder on the home page now handles searches and filters that
+  match no treatments without stopping before the empty-state message appears.
 
 ### Added
 
