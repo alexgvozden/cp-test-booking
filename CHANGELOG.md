@@ -6,6 +6,11 @@ calendar-style releases.
 
 ## [Unreleased]
 
+### Fixed
+
+- Staff customer history shows a dash for the first visit when a customer has
+  no attended appointments yet.
+
 ### Added
 
 - Public website for Linden Physiotherapy & Massage: home page with treatments,

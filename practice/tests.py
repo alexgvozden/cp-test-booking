@@ -814,6 +814,25 @@ class StaffTests(PracticeMixin, TestCase):
         self.assertContains(history, future.reference)
         self.assertContains(history, "Attended")
 
+    def test_customer_detail_without_attended_visits(self):
+        customer = make_customer("New", "Client")
+        response = self.client.get(reverse("staff_customer_detail", kwargs={"pk": customer.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "First visit")
+        self.assertContains(response, "–")
+
+        self.make_booking(
+            therapist=self.hannah,
+            room=self.room1,
+            day=next_weekday(),
+            at=time(10, 0),
+            status=Booking.Status.CANCELLED,
+            customer=customer,
+        )
+        response = self.client.get(reverse("staff_customer_detail", kwargs={"pk": customer.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "First visit")
+
 
 class WorkerTests(PracticeMixin, TestCase):
     def test_worker_sends_due_messages_once_and_is_idempotent(self):

@@ -382,7 +382,7 @@ def customer_detail(request, pk):
     attended = [b for b in bookings if b.status == Booking.Status.ARRIVED]
     total_spent = sum((b.price for b in attended), 0)
     last_visit = max((b.start for b in attended), default=None)
-    first_visit = attended[-1].start
+    first_visit = min((b.start for b in attended), default=None)
     return render(
         request,
         "staff/customer_detail.html",
