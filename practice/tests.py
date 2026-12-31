@@ -1,3 +1,5 @@
+import os
+import subprocess
 import threading
 from datetime import date, time, timedelta, timezone as dt_timezone
 from decimal import Decimal
@@ -6,7 +8,7 @@ from types import SimpleNamespace
 
 from django.core.management import call_command
 from django.db import IntegrityError, connections, transaction
-from django.test import TestCase, TransactionTestCase
+from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -1004,3 +1006,79 @@ class SeedTests(TestCase):
                 OutgoingEmail.objects.count(),
             ),
         )
+
+
+class TreatmentFinderTests(SimpleTestCase):
+    def test_filter_with_no_matches_updates_summary_and_shows_empty_state(self):
+        script = """
+const fs = require("fs");
+const vm = require("vm");
+const code = fs.readFileSync(process.env.TREATMENT_FINDER_JS, "utf8");
+function card(category, text, slot, label) {
+  return {
+    textContent: text,
+    hidden: false,
+    getAttribute: (name) => (name === "data-category" ? category : null),
+    dataset: { nextSlot: slot, nextLabel: label },
+  };
+}
+const cards = [
+  card("massage", "Sports Massage", "2025-01-06T09:00", "Monday at 09:00"),
+  card("physiotherapy", "Physiotherapy Follow-up", "2025-01-07T10:00", "Tuesday at 10:00"),
+];
+const elements = {
+  "treatment-grid": {
+    querySelectorAll: (selector) => (selector === ".treatment-card" ? cards : []),
+  },
+  "treatment-search": {
+    value: "",
+    addEventListener(event, handler) {
+      if (event === "input") this.onInput = handler;
+    },
+  },
+  "treatment-summary": { textContent: "Showing all 2 treatments" },
+  "treatment-next": { textContent: "Next available: Monday at 09:00" },
+  "treatment-no-matches": { hidden: true },
+};
+const document = {
+  getElementById: (id) => elements[id] || null,
+  querySelectorAll: () => [],
+};
+vm.runInNewContext(code, { document });
+
+const search = elements["treatment-search"];
+search.value = "no such treatment";
+search.onInput();
+if (elements["treatment-no-matches"].hidden) {
+  throw new Error("empty state should be visible");
+}
+if (elements["treatment-summary"].textContent !== "Showing 0 of 2 treatments") {
+  throw new Error("unexpected summary: " + elements["treatment-summary"].textContent);
+}
+if (elements["treatment-next"].textContent !== "No matching treatments") {
+  throw new Error("unexpected next available message: " + elements["treatment-next"].textContent);
+}
+
+search.value = "massage";
+search.onInput();
+if (elements["treatment-next"].textContent !== "Next available: Monday at 09:00") {
+  throw new Error("unexpected next available: " + elements["treatment-next"].textContent);
+}
+if (!elements["treatment-no-matches"].hidden) {
+  throw new Error("empty state should be hidden when treatments match");
+}
+"""
+        js_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "static",
+            "js",
+            "treatment-finder.js",
+        )
+        env = dict(os.environ, TREATMENT_FINDER_JS=js_path)
+        result = subprocess.run(
+            ["node", "-e", script],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
