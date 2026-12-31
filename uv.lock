@@ -12,6 +12,15 @@ wheels = [
 ]
 
 [[package]]
+name = "continuous-product"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e6/be/884af44b52e104899041fdcff9677aa4fe38395d983630026acaae4545d9/continuous_product-0.1.0.tar.gz", hash = "sha256:54662b0fd29f8efb985a527750ebf3db4b305a622fddd59d2a1a746c00b8d22c", size = 16299, upload-time = "2026-12-30T18:09:33.001Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/23/24/d93f0aac9e1ed291128ef52b555358b304f6cdc2f06f3aa42573e0b507d0/continuous_product-0.1.0-py3-none-any.whl", hash = "sha256:53ae36b4473efe7efa1c75242ccf08f51b192eb24e7cf537eac9d1c7800ae282", size = 21611, upload-time = "2026-12-30T18:09:31.878Z" },
+]
+
+[[package]]
 name = "dj-database-url"
 version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -51,6 +60,7 @@ name = "linden-booking"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "continuous-product" },
     { name = "dj-database-url" },
     { name = "django" },
     { name = "gunicorn" },
@@ -60,6 +70,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "continuous-product", specifier = ">=0.1.0" },
     { name = "dj-database-url", specifier = ">=2.3" },
     { name = "django", specifier = ">=5.2,<5.3" },
     { name = "gunicorn", specifier = ">=23.0" },
