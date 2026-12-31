@@ -32,10 +32,14 @@
     var shown = visibleCards(term);
 
     // Keep the "next available" line in step with the treatments on screen.
-    var soonest = shown.reduce(function (earliest, card) {
-      return card.dataset.nextSlot < earliest.dataset.nextSlot ? card : earliest;
-    });
-    nextLine.textContent = "Next available: " + soonest.dataset.nextLabel;
+    if (shown.length) {
+      var soonest = shown.reduce(function (earliest, card) {
+        return card.dataset.nextSlot < earliest.dataset.nextSlot ? card : earliest;
+      });
+      nextLine.textContent = "Next available: " + soonest.dataset.nextLabel;
+    } else {
+      nextLine.textContent = "No matching treatments";
+    }
 
     cards.forEach(function (card) {
       card.hidden = shown.indexOf(card) === -1;
