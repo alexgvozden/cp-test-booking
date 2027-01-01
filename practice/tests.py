@@ -233,6 +233,8 @@ class PublicAndBookingTests(PracticeMixin, TestCase):
         self.assertContains(detail, "A firm, focused treatment for people who train.")
         self.assertContains(detail, "60 minutes")
         self.assertContains(detail, reverse("book_therapist", kwargs={"treatment_slug": "sports-massage"}))
+        self.assertContains(detail, 'src="/static/img/icons/massage.svg"', count=2)
+        self.assertContains(detail, 'src="/static/img/icons/physiotherapy.svg"', count=1)
 
     def test_home_does_not_repeat_availability_searches(self):
         with patch("practice.scheduling.free_slots", wraps=free_slots) as search:

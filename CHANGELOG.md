@@ -14,6 +14,8 @@ calendar-style releases.
   next free appointment instead of searching the whole booking window twice.
 - The treatment finder on the home page now handles searches and filters that
   match no treatments without stopping before the empty-state message appears.
+- Treatment icons on the treatment detail page now load from the current picture
+  folder.
 
 ### Added
 

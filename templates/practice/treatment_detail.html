@@ -21,7 +21,7 @@
   <div class="container treatment-detail-grid">
     <div class="treatment-detail-main">
       <div class="treatment-detail-head">
-        <img class="treatment-icon treatment-icon-large" src="{% static 'img/'|add:treatment.category|add:'.svg' %}" alt="" width="64" height="64">
+        <img class="treatment-icon treatment-icon-large" src="{% static 'img/icons/'|add:treatment.category|add:'.svg' %}" alt="" width="64" height="64">
         <div>
           <p class="eyebrow">{{ treatment.get_category_display }}</p>
           <h1>{{ treatment.name }}</h1>
@@ -89,7 +89,7 @@
       {% for other in other_treatments %}
         <article class="treatment-card">
           <div class="treatment-card-top">
-            <img class="treatment-icon" src="{% static 'img/'|add:other.category|add:'.svg' %}" alt="" width="48" height="48">
+            <img class="treatment-icon" src="{% static 'img/icons/'|add:other.category|add:'.svg' %}" alt="" width="48" height="48">
             <span class="pill pill-category">{{ other.get_category_display }}</span>
           </div>
           <h3><a href="{% url 'treatment_detail' other.slug %}">{{ other.name }}</a></h3>
